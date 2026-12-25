@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fitting Room</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="common.js"></script>
+  <script defer src="store.js"></script>
+  <script defer src="sidebar.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="icon.svg" width="32" height="32" alt=""><h1>Fitting Room</h1></div>
+    <button id="options" class="icon" aria-label="Settings and help" title="Settings and help"><svg viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button>
+  </header>
+  <nav aria-label="Views">
+    <button id="studioTab" aria-pressed="true">Try on</button>
+    <button id="wardrobeTab" aria-pressed="false">Wardrobe <span id="savedCount">0</span></button>
+  </nav>
+  <main>
+    <section id="studio">
+      <div class="model"><button id="status" title="Check local model"><i></i><span>Checking Mac…</span></button><span>Local only</span></div>
+      <div id="offline" class="notice" hidden><span id="offlineText"></span> <button id="retry" class="link">Retry</button></div>
+      <div class="pair">
+        <section>
+          <div class="row"><h2>Your photo</h2><button class="remove" id="removePerson" title="Forget this photo" aria-label="Forget this photo" hidden>×</button></div>
+          <button id="person" class="drop" aria-label="Choose or change your photo">
+            <img id="portrait" hidden alt="Your selected photo">
+            <span class="placeholder"><svg viewBox="0 0 40 40"><circle cx="20" cy="12" r="6.8"/><path d="M7 34v-4c0-6 5-9 13-9s13 3 13 9v4z"/></svg>Add photo</span>
+            <span class="change" hidden>Change</span>
+          </button>
+          <input type="file" id="personFile" accept="image/*" hidden>
+        </section>
+        <section>
+          <div class="row"><h2>Garment</h2><button class="remove" id="removeGarment" title="Remove garment" aria-label="Remove garment" hidden>×</button></div>
+          <button id="garment" class="drop" aria-label="Choose or change the garment">
+            <img id="product" hidden alt="Selected garment">
+            <span class="placeholder"><svg viewBox="0 0 40 40"><path d="m3 12 10-6c2 6 12 6 14 0l10 6-4 9-5-3v16H12V18l-5 3z"/></svg>Add garment</span>
+            <span class="change" hidden>Change</span>
+          </button>
+          <input type="file" id="garmentFile" accept="image/*" hidden>
+        </section>
+      </div>
+      <button id="pick" class="secondary" aria-describedby="hint" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V5a2 2 0 0 1 2-2h4m6 0h4a2 2 0 0 1 2 2v4M3 15v4a2 2 0 0 0 2 2h4"/><path d="m10 10 5 12 1.5-5.5L22 15Z" fill="currentColor"/></svg>
+        <span id="pickLabel">Pick from tab</span>
+        <kbd id="pickKey" aria-label="Option Shift G">⌥⇧G</kbd>
+      </button>
+      <p class="hint" id="hint" role="status">Click the Fitting Room toolbar icon or press Option–Shift–G to pick a product photo.</p>
+      <button id="samplePerson" class="link" hidden>Use the sample person</button>
+      <div id="samples">
+        <div class="row"><span>Try a sample</span><div id="examples" class="examples">
+          <button data-example="shirt" title="Use the blue shirt and sample person"><img src="samples/shirt.jpg" alt="Blue shirt"></button>
+          <button data-example="kurti" title="Use the yellow kurti and sample person"><img src="samples/kurti.jpg" alt="Yellow kurti"></button>
+          <button data-example="dress" title="Use the floral dress and sample person"><img src="samples/dress.jpg" alt="Red dress"></button>
+        </div></div>
+      </div>
+      <div class="segments" role="group" aria-label="Garment category">
+        <button data-category="tops" aria-pressed="true">Tops</button>
+        <button data-category="bottoms" aria-pressed="false">Bottoms</button>
+        <button data-category="one-pieces" aria-pressed="false">One-piece</button>
+      </div>
+      <button id="generate" class="primary" disabled><span id="cta">Try it on</span><span class="estimate">~90 s</span></button>
+      <p id="message" role="status" hidden></p>
+      <section id="jobs" hidden>
+        <div class="row"><h2>Recent try-ons</h2><button id="clearJobs" class="link">Clear</button></div>
+        <div id="jobList"></div>
+      </section>
+    </section>
+    <section id="wardrobe" hidden>
+      <div class="row"><h2>Saved looks</h2><button id="clearSaved" class="link">Delete all</button></div>
+      <p id="empty">Save a preview to compare it later. Your wardrobe stays in this Firefox profile.</p>
+      <div id="collection"></div>
+    </section>
+    <section id="look" hidden>
+      <div class="row"><button id="back" class="link">‹ Back</button><span id="duration"></span></div>
+      <figure id="compare">
+        <img id="after" alt="Try-on result">
+        <div id="clip"><img id="before" alt="Original photo"></div>
+        <div id="divider"></div>
+        <input id="slider" type="range" min="0" max="100" value="0" aria-label="Amount of original photo visible">
+      </figure>
+      <div class="row legend"><button id="showBefore" class="link">Original</button><span>Drag to compare</span><button id="showAfter" class="link">Try-on</button></div>
+      <div class="row item"><img id="reference" alt="Garment reference"><div><h2 id="categoryName"></h2><a id="productLink" target="_blank" rel="noopener noreferrer" hidden>View product ↗</a></div></div>
+      <div class="actions"><button id="save" class="primary">Save look</button><a id="download" download="try-on.jpg" class="secondary">Download</a></div>
+      <p id="lookNote" class="hint">Use the reference to check details. This preview can’t predict sizing.</p>
+    </section>
+    <section id="settings" hidden>
+      <button id="closeOptions" class="link">‹ Back</button>
+      <h2>On this Mac</h2>
+      <p>Start <b>start.command</b> in the try-on folder. Keep its Terminal window open while you shop. Press Control-C there to stop the model.</p>
+      <h2>Choosing photos</h2>
+      <p>Choose an upright photo of one person. Show the hips for a top and the knees for a dress or trousers. Use a JPEG or PNG if your camera saves HEIC.</p>
+      <p>On a store page, click the Fitting Room toolbar icon or press <b>Option–Shift–G</b>. Click a highlighted photo or drag to crop. Escape cancels. Use <b>Pick from tab</b> to choose again on that page.</p>
+      <p>You can also right-click an image and choose <b>Try it on</b>, drop a file or paste a screenshot.</p>
+      <h2>Privacy</h2>
+      <p>The garment can be fetched from its store. Your photo and the preview stay on this Mac. The local model processes one job at a time. Unsaved results are available from the model for up to 10 minutes.</p>
+      <p>Firefox remembers your selected pictures, saved looks and recent job inputs in this profile. Recent jobs are cleared after 45 minutes while the sidebar is open, or when you next open it. Removing a photo leaves any saved copies in your wardrobe. Clearing Firefox data does not stop jobs already running.</p>
+      <button id="reset" class="secondary">Clear all fitting room data</button>
+      <p class="hint">Fitting Room 0.2 · FASHN VTON 1.5</p>
+    </section>
+  </main>
+  <dialog id="confirm"><h2 id="question"></h2><p id="consequence"></p><form method="dialog" class="actions"><button value="cancel" class="secondary" autofocus>Cancel</button><button id="accept" value="yes" class="primary">Delete</button></form></dialog>
+</body>
+</html>
